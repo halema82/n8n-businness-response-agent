@@ -1,0 +1,122 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "forceReconnect": 60
+        }
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        -720,
+        -64
+      ],
+      "id": "4fd71030-7025-43ca-aeed-41772ea62b56",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "cN3ja38JXuyWc1Od",
+          "name": "IMAP account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a helpful assistant managing emails.\n\nRead this email carefully:\nFrom: {{ $('Email Trigger (IMAP)').item.json.from }}\nSubject: {{ $('Email Trigger (IMAP)').item.json.subject }}\nMessage: {{ $('Email Trigger (IMAP)').item.json.textPlain }}\n\nFirst, classify the email as either SIMPLE or COMPLEX.\n- SIMPLE: general questions, greetings, basic info requests\n- COMPLEX: complaints, urgent issues, legal/financial matters, anything needing human judgment\n\nThen write a JSON response like this:\n{\n  \"complexity\": \"SIMPLE\" or \"COMPLEX\",\n  \"reply\": \"your polite email reply here\",\n  \"reason\": \"one sentence why you classified it this way\"\n}\n\nIf COMPLEX, the reply should say you're escalating to a human who will respond within 24 hours.\nReturn ONLY the JSON, nothing else.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -496,
+        -64
+      ],
+      "id": "863bbe55-1a9c-43c1-b366-2b6fe3b6a9c3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        144
+      ],
+      "id": "8af935cb-aa1e-4dd9-a356-ad0c2a689559",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "4i54ItldyyGkOzLo",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.item.json.output;\nconst parsed = JSON.parse(raw);\nreturn { json: parsed };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        -64
+      ],
+      "id": "a34e925f-42ba-4ff0-b97d-aa382866bd2a",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "44130df2-7143-4407-abb8-a128b9cfb34e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17cc7264a533a5063713dca3c89a7e054671be6441552d363012e5749158e81f"
+  },
+  "id": "xeWinmmQWygisyzR",
+  "tags": []
+}
